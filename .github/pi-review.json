@@ -27,6 +27,13 @@
     "event": "COMMENT",
     "strictness": "significant",
     "resolveStaleThreads": false,
+    "retry": {
+      "maxRetries": 6,
+      "baseDelayMs": 5000,
+      "maxDelayMs": 60000,
+      "providerMaxRetries": 2
+    },
+    "onProviderFailure": "fail",
     "maxInlineComments": 25
   },
   "paths": {
