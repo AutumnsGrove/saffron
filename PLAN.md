@@ -7,18 +7,20 @@
 - Port: 8905 (reserved 2026-12-28)
 - Backend: Go
 - Frontend: SvelteKit
-- Data: recipes, collections, lists and plans in SQLite: irreplaceable
+- Data: recipes, collections, lists and plans in SQLite, and your own photos on disk: irreplaceable
 - Backup: none yet, because there is nothing to lose. A bucket of its own before the first real data
   (house sheet 8.5)
 - Exposure: loopback + tailscale serve
 - Identity lock: Host + Origin. Revisit before real data
-- Outbound calls: none yet; later the recipe page you paste. That fetch refuses private, loopback and tailnet addresses, including after redirects
+- Outbound calls: none yet; later the recipe page you paste, and Polaris on the same box as a
+  fallback. The page fetch refuses private, loopback and tailnet addresses, including after redirects.
+  The Polaris address comes from config only, never from anything pasted
 - Secrets: none yet
-- Models/providers: none
+- Models/providers: none of its own. The fallback reader is Polaris, which runs a model and has a cost
 - Irreversible actions in the UI: deleting anything confirms first
 - Limits: request timeouts 30 s (set); `mem_limit` 128m / `memswap_limit` 192m (a guess, measure on
   the box). Size limits: with the features
-- Mockups: none yet. They come before the first screen
+- Mockups: `mockups/`, drawn 2026-12-28
 - Meridian: everyday, build stamp, restart/stop/start/update
 - Installable app: yes (manifest, icons, shell worker)
 - Post-boot check: check_docker_health + check_http http://localhost:8905/healthz
@@ -30,8 +32,31 @@ A rebuild of what the Whisk app did before it became Samsung Food: save a recipe
 (title, photo, ingredients, method, servings), a recipe box with collections, a shopping list, a meal
 planner that sends a week to the list, and a cook mode. Changing servings changes the shopping list.
 
+You can also write a recipe in the app. Every ingredient has a small picture, and searching shows the
+pictures as you type. Recipes and ingredients can take your own photos. The picture set is drawn for
+this app, in batches, starting with what gets cooked most.
+
 Its own code, look and art. "Whisk" is a working name: it belongs to Samsung, so it wants replacing
 if this is ever more than a home app. Extra features wait until Autumn has used it.
+
+## Reading a recipe from a link
+1. Whisk fetches the page and reads its schema.org `Recipe` data. Plain Go, no model.
+2. If there is none, it asks Polaris (`POST /api/ask`, as a ghost thread) for the recipe as JSON.
+3. If both fail, you write it yourself, and the link is kept.
+
+Whatever read it, you see "Check it over" before anything is saved.
+
+Rules for step 2, from reading Polaris's code on 2026-12-28 (not tried against the running copy):
+- The answer is ordinary text. Validate the JSON and treat anything else as a failure.
+- It is a search agent and may find another page. Reject an answer that does not cite the pasted
+  link. A citation still does not prove every line came from that page.
+- Its page reader removes `script` tags, so it never sees the schema.org data. Step 1 stays in Whisk.
+
+A small recipe endpoint in Polaris with a fixed reply would be cleaner. Not until step 1 is seen to
+fail often.
+
+Ingredient lines ("2 cloves garlic, minced") are split into amount, unit and food by simple rules,
+which picks the picture. A line the rules miss stays as written, to be fixed by hand.
 
 ## Slices
 | Slice | State |
@@ -42,10 +67,10 @@ if this is ever more than a home app. Extra features wait until Autumn has used 
 | 3 Data layer | empty database, snapshot and doctor |
 | 4 Meridian and homelab | snippets and doc written, not installed |
 | 5 Backups | before real data |
-| Mockups | next |
-| 6 The product | |
+| Mockups | done |
+| 6 The product | next |
 
 ## Open
-- How to read a recipe page: its structured data first, and what to do when it has none.
-- Whether a model helps with messy pages or ingredient parsing.
+- How the rest of the ingredient pictures are made and checked.
+- How long a Polaris read may take, and what the screen says meanwhile.
 - Sharing a shopping list or plan with someone else.

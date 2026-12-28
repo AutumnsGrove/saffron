@@ -5,3 +5,8 @@ Appended, never edited.
 1. 2026-12-28: its own repo and app, not a screen inside the desktop. The desktop frames it.
 2. 2026-12-28: the household shape from `homelab/docs/project-start.md`, on port 8905.
 3. 2026-12-28: host networking, so the loopback rule is literally true inside the container.
+4. 2026-12-28: the mockups in `mockups/` are the UI: Recipes, Plan and List.
+5. 2026-12-28: a pasted link is read from its schema.org data first, then by Polaris, then by hand.
+   Always checked by you before saving.
+6. 2026-12-28: every ingredient has a picture drawn for this app, searchable by picture. Recipes and
+   ingredients also take your own photos.

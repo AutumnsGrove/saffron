@@ -1,0 +1,426 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T04:20:00Z"
+ },
+ "title": "Whisk mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Recipes",
+   "is_interactive": true
+  },
+  "phone-collection.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A collection",
+   "is_interactive": true
+  },
+  "phone-empty.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Empty",
+   "is_interactive": true
+  },
+  "phone-settings.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Settings",
+   "is_interactive": true
+  },
+  "phone-add.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Add a recipe",
+   "is_interactive": true
+  },
+  "phone-reading.dc.html": {
+   "x": 470,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Reading a link",
+   "is_interactive": true
+  },
+  "phone-check.dc.html": {
+   "x": 940,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Check what it read",
+   "is_interactive": true
+  },
+  "phone-failed.dc.html": {
+   "x": 1410,
+   "y": 1204,
+   "w": 390,
+   "h": 844,
+   "title": "Nothing found",
+   "is_interactive": true
+  },
+  "phone-write.dc.html": {
+   "x": 0,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Write a recipe",
+   "is_interactive": true
+  },
+  "phone-find.dc.html": {
+   "x": 470,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Find ingredients",
+   "is_interactive": true
+  },
+  "phone-search.dc.html": {
+   "x": 940,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Searching \"to\"",
+   "is_interactive": true
+  },
+  "phone-amount.dc.html": {
+   "x": 1410,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "How much",
+   "is_interactive": true
+  },
+  "phone-written.dc.html": {
+   "x": 1880,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Ingredients added",
+   "is_interactive": true
+  },
+  "phone-list-add.dc.html": {
+   "x": 2350,
+   "y": 2408,
+   "w": 390,
+   "h": 844,
+   "title": "Add to the list",
+   "is_interactive": true
+  },
+  "phone-nomatch.dc.html": {
+   "x": 0,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "No picture yet",
+   "is_interactive": true
+  },
+  "phone-new-food.dc.html": {
+   "x": 470,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "New ingredient",
+   "is_interactive": true
+  },
+  "phone-food-source.dc.html": {
+   "x": 940,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "Add a picture",
+   "is_interactive": true
+  },
+  "phone-food-crop.dc.html": {
+   "x": 1410,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "Frame it",
+   "is_interactive": true
+  },
+  "phone-food-ready.dc.html": {
+   "x": 1880,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "With your picture",
+   "is_interactive": true
+  },
+  "phone-food-saved.dc.html": {
+   "x": 2350,
+   "y": 3612,
+   "w": 390,
+   "h": 844,
+   "title": "In your ingredients",
+   "is_interactive": true
+  },
+  "phone-photo-source.dc.html": {
+   "x": 0,
+   "y": 4816,
+   "w": 390,
+   "h": 844,
+   "title": "Add a recipe photo",
+   "is_interactive": true
+  },
+  "phone-photo-crop.dc.html": {
+   "x": 470,
+   "y": 4816,
+   "w": 390,
+   "h": 844,
+   "title": "Frame the photo",
+   "is_interactive": true
+  },
+  "phone-photo.dc.html": {
+   "x": 940,
+   "y": 4816,
+   "w": 390,
+   "h": 844,
+   "title": "Photo added",
+   "is_interactive": true
+  },
+  "phone-photo-recipe.dc.html": {
+   "x": 1410,
+   "y": 4816,
+   "w": 390,
+   "h": 844,
+   "title": "On the recipe",
+   "is_interactive": true
+  },
+  "phone-recipe.dc.html": {
+   "x": 0,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "A recipe",
+   "is_interactive": true
+  },
+  "phone-method.dc.html": {
+   "x": 470,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "Method, for 6",
+   "is_interactive": true
+  },
+  "phone-more.dc.html": {
+   "x": 940,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "Recipe options",
+   "is_interactive": true
+  },
+  "phone-delete.dc.html": {
+   "x": 1410,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "Delete confirm",
+   "is_interactive": true
+  },
+  "phone-cook.dc.html": {
+   "x": 1880,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "Cook mode",
+   "is_interactive": true
+  },
+  "phone-cook-ingredients.dc.html": {
+   "x": 2350,
+   "y": 6020,
+   "w": 390,
+   "h": 844,
+   "title": "Cook mode, ingredients",
+   "is_interactive": true
+  },
+  "phone-plan.dc.html": {
+   "x": 0,
+   "y": 7224,
+   "w": 390,
+   "h": 844,
+   "title": "Meal plan",
+   "is_interactive": true
+  },
+  "phone-pick.dc.html": {
+   "x": 470,
+   "y": 7224,
+   "w": 390,
+   "h": 844,
+   "title": "Pick a meal",
+   "is_interactive": true
+  },
+  "phone-added.dc.html": {
+   "x": 940,
+   "y": 7224,
+   "w": 390,
+   "h": 844,
+   "title": "Added to list",
+   "is_interactive": true
+  },
+  "phone-list.dc.html": {
+   "x": 1410,
+   "y": 7224,
+   "w": 390,
+   "h": 844,
+   "title": "Shopping list",
+   "is_interactive": true
+  },
+  "desktop.dc.html": {
+   "x": 0,
+   "y": 8428,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, recipes",
+   "is_interactive": true
+  },
+  "desktop-recipe.dc.html": {
+   "x": 1360,
+   "y": 8428,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, a recipe",
+   "is_interactive": true
+  },
+  "desktop-write.dc.html": {
+   "x": 2720,
+   "y": 8428,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, writing",
+   "is_interactive": true
+  },
+  "desktop-plan.dc.html": {
+   "x": 4080,
+   "y": 8428,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, plan",
+   "is_interactive": true
+  },
+  "desktop-add.dc.html": {
+   "x": 5440,
+   "y": 8428,
+   "w": 1280,
+   "h": 800,
+   "title": "Computer, adding",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "phone-collection.dc.html",
+  "phone-empty.dc.html",
+  "phone-settings.dc.html",
+  "phone-add.dc.html",
+  "phone-reading.dc.html",
+  "phone-check.dc.html",
+  "phone-failed.dc.html",
+  "phone-write.dc.html",
+  "phone-find.dc.html",
+  "phone-search.dc.html",
+  "phone-amount.dc.html",
+  "phone-written.dc.html",
+  "phone-list-add.dc.html",
+  "phone-nomatch.dc.html",
+  "phone-new-food.dc.html",
+  "phone-food-source.dc.html",
+  "phone-food-crop.dc.html",
+  "phone-food-ready.dc.html",
+  "phone-food-saved.dc.html",
+  "phone-photo-source.dc.html",
+  "phone-photo-crop.dc.html",
+  "phone-photo.dc.html",
+  "phone-photo-recipe.dc.html",
+  "phone-recipe.dc.html",
+  "phone-method.dc.html",
+  "phone-more.dc.html",
+  "phone-delete.dc.html",
+  "phone-cook.dc.html",
+  "phone-cook-ingredients.dc.html",
+  "phone-plan.dc.html",
+  "phone-pick.dc.html",
+  "phone-added.dc.html",
+  "phone-list.dc.html",
+  "desktop.dc.html",
+  "desktop-recipe.dc.html",
+  "desktop-write.dc.html",
+  "desktop-plan.dc.html",
+  "desktop-add.dc.html"
+ ],
+ "notes": {
+  "n0": {
+   "x": 0,
+   "y": -240,
+   "text": "The recipe box",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n1": {
+   "x": 0,
+   "y": 964,
+   "text": "Saving from a link",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n2": {
+   "x": 0,
+   "y": 2168,
+   "text": "Writing one, with pictures",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n3": {
+   "x": 0,
+   "y": 3372,
+   "text": "Your own pictures",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n4": {
+   "x": 0,
+   "y": 4576,
+   "text": "Your recipe photos",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n5": {
+   "x": 0,
+   "y": 5780,
+   "text": "A recipe and cooking it",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n6": {
+   "x": 0,
+   "y": 6984,
+   "text": "Plan and shopping",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "n7": {
+   "x": 0,
+   "y": 8188,
+   "text": "Computer",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}
