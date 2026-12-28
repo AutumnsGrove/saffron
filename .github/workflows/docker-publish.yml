@@ -63,12 +63,12 @@ jobs:
           # resolves :latest and would otherwise install an image that failed the scan. The version tag is
           # immutable and not what an update resolves.
           tags: |
-            ghcr.io/autumnsgrove/whisk:${{ steps.vars.outputs.version }}
+            ghcr.io/autumnsgrove/saffron:${{ steps.vars.outputs.version }}
           # The watcher reads this index annotation to name the version it found without pulling the image.
           annotations: |
             index:org.opencontainers.image.version=${{ steps.vars.outputs.version }}
           labels: |
-            org.opencontainers.image.title=Whisk
+            org.opencontainers.image.title=Saffron
             org.opencontainers.image.description=Your recipes, shopping list and meal plan in one place.
             org.opencontainers.image.version=${{ steps.vars.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -85,7 +85,7 @@ jobs:
         env:
           TRIVY_PLATFORM: linux/arm64
         with:
-          image-ref: ghcr.io/autumnsgrove/whisk@${{ steps.build.outputs.digest }}
+          image-ref: ghcr.io/autumnsgrove/saffron@${{ steps.build.outputs.digest }}
           severity: CRITICAL
           exit-code: "1"
           ignore-unfixed: true
@@ -98,14 +98,14 @@ jobs:
           set -euo pipefail
           docker buildx imagetools create \
             --annotation "index:org.opencontainers.image.version=${{ steps.vars.outputs.version }}" \
-            --tag ghcr.io/autumnsgrove/whisk:latest \
-            "ghcr.io/autumnsgrove/whisk@${{ steps.build.outputs.digest }}"
+            --tag ghcr.io/autumnsgrove/saffron:latest \
+            "ghcr.io/autumnsgrove/saffron@${{ steps.build.outputs.digest }}"
           # Moving the tag writes a new index manifest, so its digest is not the build's. This is the digest the
           # watcher will resolve from :latest, and therefore the one .env must pin; a different one would look like
           # an update forever. The hash of the raw manifest is the digest by definition, and it avoids parsing the
           # human output. Never let awk exit early here: closing the pipe while inspect is still writing is a
           # SIGPIPE, and pipefail turns that into a failed publish after the tag has already moved.
-          digest="sha256:$(docker buildx imagetools inspect ghcr.io/autumnsgrove/whisk:latest --raw |
+          digest="sha256:$(docker buildx imagetools inspect ghcr.io/autumnsgrove/saffron:latest --raw |
             sha256sum | awk '{print $1}')"
           test -n "$digest"
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
@@ -114,13 +114,13 @@ jobs:
         run: |
           set -euo pipefail
           {
-            echo "### Whisk ${{ steps.vars.outputs.version }}"
+            echo "### Saffron ${{ steps.vars.outputs.version }}"
             echo
             echo "Pinned reference for .env (the digest :latest resolves to):"
             echo
             echo '```'
-            echo "ghcr.io/autumnsgrove/whisk@${{ steps.latest.outputs.digest }}"
+            echo "ghcr.io/autumnsgrove/saffron@${{ steps.latest.outputs.digest }}"
             echo '```'
             echo
-            echo "The immutable version tag for this build is ghcr.io/autumnsgrove/whisk:${{ steps.vars.outputs.version }}."
+            echo "The immutable version tag for this build is ghcr.io/autumnsgrove/saffron:${{ steps.vars.outputs.version }}."
           } >> "$GITHUB_STEP_SUMMARY"

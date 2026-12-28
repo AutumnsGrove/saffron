@@ -1,6 +1,6 @@
 # Notes for agents
 
-`whisk`: Your recipes, shopping list and meal plan in one place. The house standard is `homelab/docs/project-start.md`; this file adds what is
+`saffron`: Your recipes, shopping list and meal plan in one place. The house standard is `homelab/docs/project-start.md`; this file adds what is
 specific here and wins over `AGENTS.md` if they disagree.
 
 ## Start here, in this order

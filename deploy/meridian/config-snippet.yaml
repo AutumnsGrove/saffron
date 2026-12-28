@@ -1,6 +1,6 @@
 # Add under `services:` in ~/Meridian/config.yaml. The probe uses localhost, the link the tailnet name.
-  - id: whisk
-    name: Whisk
+  - id: saffron
+    name: Saffron
     section: everyday
     icon: chef-hat
     description: recipes, shopping list and meal plan
@@ -14,5 +14,5 @@
       vitals:
         - {kind: json_field, label: build, url: "http://localhost:8905/healthz", path: version}
     control:
-      target: whisk
+      target: saffron
       actions: [restart, stop, start, update]

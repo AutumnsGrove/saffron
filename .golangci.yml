@@ -60,4 +60,4 @@ formatters:
     - gofumpt
   settings:
     gofumpt:
-      module-path: github.com/AutumnsGrove/whisk
+      module-path: github.com/AutumnsGrove/saffron

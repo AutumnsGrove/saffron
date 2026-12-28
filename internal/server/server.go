@@ -1,4 +1,4 @@
-// Package server is the HTTP face of Whisk: the health check, the guards and the embedded app.
+// Package server is the HTTP face of Saffron: the health check, the guards and the embedded app.
 //
 // There are no accounts. The tailnet is the access boundary, so the guards here only stop a browser
 // being used against it: an unknown Host (DNS rebinding) and a foreign Origin (cross-site writes).
@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/AutumnsGrove/whisk/internal/update"
+	"github.com/AutumnsGrove/saffron/internal/update"
 )
 
 // Config is everything the handler needs.

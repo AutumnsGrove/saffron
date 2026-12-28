@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Install Whisk on the box. Idempotent. It builds nothing and does not expose the tailnet.
+# Install Saffron on the box. Idempotent. It builds nothing and does not expose the tailnet.
 #
-#   cd ~/Whisk && sudo deploy/install.sh
+#   cd ~/Saffron && sudo deploy/install.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,26 +18,26 @@ owner="${SUDO_USER:-}"
 
 if [ ! -f "$ENV_FILE" ]; then
 	install -m 600 "$ROOT/.env.example" "$ENV_FILE"
-	sed -i "s/^WHISK_UID=.*/WHISK_UID=$(id -u "$owner")/; s/^WHISK_GID=.*/WHISK_GID=$(id -g "$owner")/" "$ENV_FILE"
+	sed -i "s/^SAFFRON_UID=.*/SAFFRON_UID=$(id -u "$owner")/; s/^SAFFRON_GID=.*/SAFFRON_GID=$(id -g "$owner")/" "$ENV_FILE"
 	log "created .env"
 fi
 chown "$owner" "$ENV_FILE"
 chmod 600 "$ENV_FILE"
-grep -q '^WHISK_ALLOWED_HOSTS=.\+' "$ENV_FILE" || die "set WHISK_ALLOWED_HOSTS in .env, then run this again"
+grep -q '^SAFFRON_ALLOWED_HOSTS=.\+' "$ENV_FILE" || die "set SAFFRON_ALLOWED_HOSTS in .env, then run this again"
 
 install -d -m 700 -o "$owner" "$ROOT/data"
 install -d -m 755 -o "$owner" "$ROOT/update-signal"
 
 if ss -ltn "sport = :8905" 2>/dev/null | grep -q LISTEN; then
-	[ -n "$(docker ps --filter name=^whisk$ -q)" ] || die "port 8905 is already in use"
+	[ -n "$(docker ps --filter name=^saffron$ -q)" ] || die "port 8905 is already in use"
 fi
 
-for unit in whisk-update.path whisk-update.service whisk-tick.service whisk-tick.timer; do
+for unit in saffron-update.path saffron-update.service saffron-tick.service saffron-tick.timer; do
 	sed "s|@INSTALL_DIR@|$ROOT|g; s|@USER@|$owner|g" "$ROOT/deploy/watcher/$unit" >"/etc/systemd/system/$unit"
 	chmod 644 "/etc/systemd/system/$unit"
 done
 systemctl daemon-reload
-systemctl enable --now whisk-update.path whisk-tick.timer >/dev/null
+systemctl enable --now saffron-update.path saffron-tick.timer >/dev/null
 
 cd "$ROOT"
 docker compose pull

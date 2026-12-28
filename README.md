@@ -1,4 +1,4 @@
-# Whisk
+# Saffron
 
 Your recipes, shopping list and meal plan in one place.
 
@@ -7,16 +7,16 @@ features are not built yet: see [PLAN.md](PLAN.md).
 
 ## Run it
     make build
-    ./bin/whisk            # http://127.0.0.1:8905
+    ./bin/saffron            # http://127.0.0.1:8905
 
 ## Settings
 | Variable | Default | What |
 |---|---|---|
-| `WHISK_ADDR` | `127.0.0.1:8905` | loopback only |
-| `WHISK_DATA_DIR` | `data` | database and snapshots |
-| `WHISK_UPDATE_DIR` | `update-signal` | the update handshake |
-| `WHISK_ALLOWED_HOSTS` | none | names accepted besides loopback |
-| `WHISK_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
+| `SAFFRON_ADDR` | `127.0.0.1:8905` | loopback only |
+| `SAFFRON_DATA_DIR` | `data` | database and snapshots |
+| `SAFFRON_UPDATE_DIR` | `update-signal` | the update handshake |
+| `SAFFRON_ALLOWED_HOSTS` | none | names accepted besides loopback |
+| `SAFFRON_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
 
 ## Layout
 | Path | What |
