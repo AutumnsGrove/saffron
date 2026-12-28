@@ -1,5 +1,6 @@
 # Workflow
 
+- **Commit often, very often**, including while planning. One commit, one idea; commit before stopping, the tree clean.
 - One branch per piece, cut from `main`, one pull request. She merges in the UI.
 - Test first: watch it fail for the right reason. Happy, bad and sad routes.
 - `git config core.hooksPath .githooks` once. `make check` before a push.
