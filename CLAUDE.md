@@ -16,3 +16,4 @@ specific here and wins over `AGENTS.md` if they disagree.
 - Autumn is she/her, in docs, commits, comments and summaries.
 - UI copy: no em dashes, no emoji, second person, present tense, plain words.
 - Commit as `Autumn Brown <autumn@grove.place>`.
+- **Commit often, very often**, including while planning. One commit, one idea; never squash or rewrite planning history.
