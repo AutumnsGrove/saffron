@@ -15,7 +15,7 @@ type Config struct {
 	UpdateDir string
 	// AllowedHosts are names accepted besides loopback, without ports.
 	AllowedHosts []string
-	// FrameOrigins may show this app in a frame, for example the desktop. Empty means nobody.
+	// FrameOrigins may show this app in a frame, for example Atrium. Empty means nobody.
 	FrameOrigins []string
 }
 

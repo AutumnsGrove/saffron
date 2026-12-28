@@ -16,7 +16,7 @@ features are not built yet: see [PLAN.md](PLAN.md).
 | `SAFFRON_DATA_DIR` | `data` | database and snapshots |
 | `SAFFRON_UPDATE_DIR` | `update-signal` | the update handshake |
 | `SAFFRON_ALLOWED_HOSTS` | none | names accepted besides loopback |
-| `SAFFRON_FRAME_ORIGINS` | none | who may frame it, such as the desktop |
+| `SAFFRON_FRAME_ORIGINS` | none | who may frame it, such as Atrium |
 
 ## Layout
 | Path | What |
