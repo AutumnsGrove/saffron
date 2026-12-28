@@ -1,0 +1,18 @@
+# Add under `services:` in ~/Meridian/config.yaml. The probe uses localhost, the link the tailnet name.
+  - id: whisk
+    name: Whisk
+    section: everyday
+    icon: chef-hat
+    description: recipes, shopping list and meal plan
+    url: https://<box>.<tailnet>.ts.net:8905
+    probes:
+      health:
+        kind: http_json
+        url: http://localhost:8905/healthz
+        path: status
+        equals: ok
+      vitals:
+        - {kind: json_field, label: build, url: "http://localhost:8905/healthz", path: version}
+    control:
+      target: whisk
+      actions: [restart, stop, start, update]

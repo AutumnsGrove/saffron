@@ -1,0 +1,29 @@
+# `docker compose up -d` from this folder. Host networking, so the container's 127.0.0.1 is the box's:
+# the loopback rule stays true and `tailscale serve` is the only way in. No ports, no build.
+name: whisk
+
+services:
+  whisk:
+    # Pinned by digest in .env by the update watcher.
+    image: ${WHISK_IMAGE:?WHISK_IMAGE is not set; see docs/INSTALL.md}
+    container_name: whisk
+    network_mode: host
+    user: "${WHISK_UID:-1000}:${WHISK_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    environment:
+      WHISK_ADDR: 127.0.0.1:8905
+      WHISK_ALLOWED_HOSTS: ${WHISK_ALLOWED_HOSTS:-}
+      WHISK_FRAME_ORIGINS: ${WHISK_FRAME_ORIGINS:-}
+    volumes:
+      - ./data:/data
+      - ./update-signal:/update-signal
+    stop_grace_period: 30s
+    restart: unless-stopped
+    # House sheet 2.17. A guess until measured on the box.
+    mem_limit: 128m
+    memswap_limit: 192m

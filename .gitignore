@@ -1,0 +1,21 @@
+# Runtime state and secrets
+/data/
+/update-signal/
+/.env
+/.update-watcher.lock
+
+# Go
+/bin/
+*.test
+*.out
+
+# Web
+node_modules/
+.svelte-kit/
+/web/build/
+
+# The embedded frontend. Only the placeholder is committed.
+/internal/webui/dist/*
+!/internal/webui/dist/.gitkeep
+
+.DS_Store
