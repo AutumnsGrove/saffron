@@ -1,4 +1,4 @@
-// Command whisk serves Whisk. "serve" runs it, "healthcheck" asks a running one whether it is up
+// Command saffron serves Saffron. "serve" runs it, "healthcheck" asks a running one whether it is up
 // (a distroless image has no curl), "snapshot" copies the database before an update and "doctor"
 // checks the install.
 package main
@@ -17,12 +17,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/AutumnsGrove/whisk/internal/config"
-	"github.com/AutumnsGrove/whisk/internal/server"
-	"github.com/AutumnsGrove/whisk/internal/store"
-	"github.com/AutumnsGrove/whisk/internal/update"
-	"github.com/AutumnsGrove/whisk/internal/version"
-	"github.com/AutumnsGrove/whisk/internal/webui"
+	"github.com/AutumnsGrove/saffron/internal/config"
+	"github.com/AutumnsGrove/saffron/internal/server"
+	"github.com/AutumnsGrove/saffron/internal/store"
+	"github.com/AutumnsGrove/saffron/internal/update"
+	"github.com/AutumnsGrove/saffron/internal/version"
+	"github.com/AutumnsGrove/saffron/internal/webui"
 )
 
 func main() {
@@ -30,7 +30,7 @@ func main() {
 	err := run(ctx, os.Args[1:], os.Getenv, os.Stdout)
 	stop()
 	if err != nil {
-		slog.Error("whisk", "err", err)
+		slog.Error("saffron", "err", err)
 		os.Exit(1)
 	}
 }

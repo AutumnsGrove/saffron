@@ -28,7 +28,7 @@
 </script>
 
 <main>
-  <h1>Whisk</h1>
+  <h1>Saffron</h1>
   <p>Your recipes, shopping list and meal plan in one place.</p>
   <p>Nothing to do here yet.</p>
 

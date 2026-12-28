@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# Whisk update watcher. Runs on the potato itself (never inside a container),
+# Saffron update watcher. Runs on the potato itself (never inside a container),
 # as the deploy user, as a systemd oneshot. Design: docs/UPDATE.md. Copied from Warbler.
 #
 # It is started in three ways, and all three end up here:
-#   1. whisk-update.path, the moment the app writes update-signal/check or
+#   1. saffron-update.path, the moment the app writes update-signal/check or
 #      update-signal/requested (the Settings buttons);
-#   2. Meridian, or you, running `systemctl start whisk-update.service` with
+#   2. Meridian, or you, running `systemctl start saffron-update.service` with
 #      no signal file at all. That means "update to the newest image";
-#   3. whisk-tick.timer, which runs `update.sh --tick`: refresh the
+#   3. saffron-tick.timer, which runs `update.sh --tick`: refresh the
 #      heartbeat, and act only if a signal file is waiting.
 #
 # Safety rules, all enforced below:
@@ -21,10 +21,10 @@
 #     restored.
 set -euo pipefail
 
-REPO="ghcr.io/autumnsgrove/whisk"
+REPO="ghcr.io/autumnsgrove/saffron"
 REPO_PATH="${REPO#ghcr.io/}"
-SERVICE="whisk"
-# The tag to follow. Normally "latest". The operator can set WHISK_UPDATE_TAG
+SERVICE="saffron"
+# The tag to follow. Normally "latest". The operator can set SAFFRON_UPDATE_TAG
 # in .env to follow another tag from the same repository (the rollback test
 # uses "broken-test"). Only the host's .env decides this; the app cannot.
 DEFAULT_TAG="latest"
@@ -97,20 +97,20 @@ env_get() { # <NAME> <default>
 	printf '%s' "${v:-$2}"
 }
 
-TAG="$(env_get WHISK_UPDATE_TAG "$DEFAULT_TAG")"
+TAG="$(env_get SAFFRON_UPDATE_TAG "$DEFAULT_TAG")"
 
 set_pinned_image() {
 	local value="$1"
-	if grep -q '^WHISK_IMAGE=' "$ENV_FILE" 2>/dev/null; then
-		sed -i.bak "s|^WHISK_IMAGE=.*|WHISK_IMAGE=$value|" "$ENV_FILE" && rm -f "$ENV_FILE.bak"
+	if grep -q '^SAFFRON_IMAGE=' "$ENV_FILE" 2>/dev/null; then
+		sed -i.bak "s|^SAFFRON_IMAGE=.*|SAFFRON_IMAGE=$value|" "$ENV_FILE" && rm -f "$ENV_FILE.bak"
 	else
-		printf 'WHISK_IMAGE=%s\n' "$value" >>"$ENV_FILE"
+		printf 'SAFFRON_IMAGE=%s\n' "$value" >>"$ENV_FILE"
 	fi
 }
 
 unpin_image() {
-	if grep -q '^WHISK_IMAGE=' "$ENV_FILE" 2>/dev/null; then
-		sed -i.bak '/^WHISK_IMAGE=/d' "$ENV_FILE" && rm -f "$ENV_FILE.bak"
+	if grep -q '^SAFFRON_IMAGE=' "$ENV_FILE" 2>/dev/null; then
+		sed -i.bak '/^SAFFRON_IMAGE=/d' "$ENV_FILE" && rm -f "$ENV_FILE.bak"
 	fi
 }
 
@@ -122,7 +122,7 @@ restore_pin() {
 
 # Only this exact shape is ever accepted as an image reference.
 valid_target() {
-	[[ "$1" =~ ^ghcr\.io/autumnsgrove/whisk@sha256:[0-9a-f]{64}$ ]]
+	[[ "$1" =~ ^ghcr\.io/autumnsgrove/saffron@sha256:[0-9a-f]{64}$ ]]
 }
 
 short() { # sha256:abcdef... -> abcdef123456
@@ -150,7 +150,7 @@ resolve_latest_digest() {
 # running container if nothing is pinned yet. "unknown" if neither works.
 current_digest() {
 	local pinned id
-	pinned="$(env_get WHISK_IMAGE "")"
+	pinned="$(env_get SAFFRON_IMAGE "")"
 	if [[ "$pinned" == *@sha256:* ]]; then
 		printf 'sha256:%s' "${pinned##*@sha256:}"
 		return
@@ -176,7 +176,7 @@ write_available() { # <current digest> <latest digest>
 # as "not busy": a stuck endpoint must never block an update.
 wait_for_idle() {
 	local port waited=0 reply
-	port="$(env_get WHISK_PORT 8905)"
+	port="$(env_get SAFFRON_PORT 8905)"
 	while true; do
 		reply="$(curl -s --max-time 5 "http://127.0.0.1:${port}/api/busy" 2>/dev/null || true)"
 		case "$reply" in *'"busy":true'*) ;; *) return 0 ;; esac
@@ -200,10 +200,10 @@ service_running() {
 # non-zero if the rollback itself failed.
 rollback_container() {
 	restore_pin
-	if [ "$SNAPSHOT_TAKEN" = "yes" ] && [ -f "$SNAPSHOT_FILE" ] && [ -f "$DATA_DIR/whisk.db" ]; then
+	if [ "$SNAPSHOT_TAKEN" = "yes" ] && [ -f "$SNAPSHOT_FILE" ] && [ -f "$DATA_DIR/saffron.db" ]; then
 		timeout 60 docker compose stop "$SERVICE" 2>&1 | tee "$CMD_LOG" || true
-		cp "$SNAPSHOT_FILE" "$DATA_DIR/whisk.db"
-		rm -f "$DATA_DIR/whisk.db-wal" "$DATA_DIR/whisk.db-shm"
+		cp "$SNAPSHOT_FILE" "$DATA_DIR/saffron.db"
+		rm -f "$DATA_DIR/saffron.db-wal" "$DATA_DIR/saffron.db-shm"
 		echo "restored the database snapshot taken before this update"
 	fi
 	if timeout 60 docker compose up -d --force-recreate --no-deps "$SERVICE" 2>&1 | tee "$CMD_LOG"; then
@@ -238,7 +238,7 @@ fi
 if [ "$HAS_CHECK" = "yes" ] && [ "$HAS_REQUESTED" = "no" ]; then
 	: >"$CMD_LOG"
 	if ! [[ "$TAG" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
-		echo "WHISK_UPDATE_TAG in .env is not a valid tag name: $TAG" >&2
+		echo "SAFFRON_UPDATE_TAG in .env is not a valid tag name: $TAG" >&2
 		rm -f "$CHECK_FILE"
 		exit 0
 	fi
@@ -255,7 +255,7 @@ fi
 # ---------------------------------------------------------------------------
 # update (a request file, or a bare start from Meridian or by hand)
 
-PREVIOUS_IMAGE="$(env_get WHISK_IMAGE "")"
+PREVIOUS_IMAGE="$(env_get SAFFRON_IMAGE "")"
 SNAPSHOT_TAKEN="no"
 
 finish_failed() { # <detail>
@@ -274,7 +274,7 @@ if [ "$HAS_REQUESTED" = "yes" ]; then
 fi
 
 if ! [[ "$TAG" =~ ^[A-Za-z0-9._-]{1,64}$ ]]; then
-	finish_failed "WHISK_UPDATE_TAG in .env is not a valid tag name: $TAG"
+	finish_failed "SAFFRON_UPDATE_TAG in .env is not a valid tag name: $TAG"
 fi
 
 : >"$CMD_LOG"
@@ -293,7 +293,7 @@ if [ "$CURRENT" = "$digest" ]; then
 	rm -f "$REQUESTED_FILE" "$CHECK_FILE"
 	exit 0
 fi
-echo "updating whisk: $(short "$CURRENT") -> $(short "$digest")"
+echo "updating saffron: $(short "$CURRENT") -> $(short "$digest")"
 
 wait_for_idle
 
@@ -302,7 +302,7 @@ wait_for_idle
 # snapshot is what makes rollback safe. If the app is not running there is
 # nothing to snapshot, and the update proceeds (it may be the fix).
 if service_running; then
-	if timeout 60 docker compose exec -T "$SERVICE" /whisk snapshot 2>&1 | tee "$CMD_LOG"; then
+	if timeout 60 docker compose exec -T "$SERVICE" /saffron snapshot 2>&1 | tee "$CMD_LOG"; then
 		SNAPSHOT_TAKEN="yes"
 	else
 		finish_failed "could not take a database snapshot before updating, so nothing was changed: $(truncate_detail "$(cat "$CMD_LOG")")"
@@ -322,7 +322,7 @@ if ! timeout 60 docker compose up -d --force-recreate --no-deps "$SERVICE" 2>&1 
 	if rollback_container; then
 		finish_failed "$detail"
 	else
-		finish_failed "update failed AND rollback to the previous image also failed, Whisk may be down right now: $detail"
+		finish_failed "update failed AND rollback to the previous image also failed, Saffron may be down right now: $detail"
 	fi
 fi
 
@@ -333,7 +333,7 @@ HEALTH="unknown"
 for _ in $(seq 1 "$HEALTH_POLLS"); do
 	HEALTH="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo unknown)"
 	if [ "$HEALTH" = "healthy" ] || [ "$HEALTH" = "unhealthy" ]; then break; fi
-	sleep "${WHISK_HEALTH_SLEEP:-3}"
+	sleep "${SAFFRON_HEALTH_SLEEP:-3}"
 done
 
 if [ "$HEALTH" != "healthy" ]; then
@@ -342,7 +342,7 @@ if [ "$HEALTH" != "healthy" ]; then
 	if rollback_container; then
 		finish_failed "$detail"
 	else
-		finish_failed "update failed AND rollback to the previous image also failed, Whisk may be down right now: $detail"
+		finish_failed "update failed AND rollback to the previous image also failed, Saffron may be down right now: $detail"
 	fi
 fi
 

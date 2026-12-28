@@ -22,21 +22,21 @@ ARG TARGETARCH=arm64
 ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
       -trimpath -buildvcs=false \
-      -ldflags "-s -w -X github.com/AutumnsGrove/whisk/internal/version.Version=${VERSION}" \
-      -o /out/whisk ./cmd/whisk
+      -ldflags "-s -w -X github.com/AutumnsGrove/saffron/internal/version.Version=${VERSION}" \
+      -o /out/saffron ./cmd/saffron
 
 FROM gcr.io/distroless/static-debian12:nonroot
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="Whisk" \
+LABEL org.opencontainers.image.title="Saffron" \
       org.opencontainers.image.description="Your recipes, shopping list and meal plan in one place." \
       org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.source="https://github.com/AutumnsGrove/whisk"
-COPY --from=build /out/whisk /whisk
+      org.opencontainers.image.source="https://github.com/AutumnsGrove/saffron"
+COPY --from=build /out/saffron /saffron
 COPY --from=build --chown=nonroot:nonroot /out/data /data
-ENV WHISK_DATA_DIR=/data WHISK_UPDATE_DIR=/update-signal
+ENV SAFFRON_DATA_DIR=/data SAFFRON_UPDATE_DIR=/update-signal
 # Loopback only; `tailscale serve` on the host is the way in.
 EXPOSE 8905
 USER nonroot:nonroot
-HEALTHCHECK --interval=10s --timeout=5s --start-period=5s CMD ["/whisk", "healthcheck"]
-ENTRYPOINT ["/whisk"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s CMD ["/saffron", "healthcheck"]
+ENTRYPOINT ["/saffron"]
 CMD ["serve"]

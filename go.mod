@@ -1,4 +1,4 @@
-module github.com/AutumnsGrove/whisk
+module github.com/AutumnsGrove/saffron
 
 go 1.27.5
 

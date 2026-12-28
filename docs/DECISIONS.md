@@ -10,3 +10,4 @@ Appended, never edited.
    Always checked by you before saving.
 6. 2026-12-28: every ingredient has a picture drawn for this app, searchable by picture. Recipes and
    ingredients also take your own photos.
+7. 2026-12-28: renamed Whisk to Saffron. The old working name belongs to Samsung.

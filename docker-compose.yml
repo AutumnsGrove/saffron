@@ -1,14 +1,14 @@
 # `docker compose up -d` from this folder. Host networking, so the container's 127.0.0.1 is the box's:
 # the loopback rule stays true and `tailscale serve` is the only way in. No ports, no build.
-name: whisk
+name: saffron
 
 services:
-  whisk:
+  saffron:
     # Pinned by digest in .env by the update watcher.
-    image: ${WHISK_IMAGE:?WHISK_IMAGE is not set; see docs/INSTALL.md}
-    container_name: whisk
+    image: ${SAFFRON_IMAGE:?SAFFRON_IMAGE is not set; see docs/INSTALL.md}
+    container_name: saffron
     network_mode: host
-    user: "${WHISK_UID:-1000}:${WHISK_GID:-1000}"
+    user: "${SAFFRON_UID:-1000}:${SAFFRON_GID:-1000}"
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -16,9 +16,9 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m,mode=1777
     environment:
-      WHISK_ADDR: 127.0.0.1:8905
-      WHISK_ALLOWED_HOSTS: ${WHISK_ALLOWED_HOSTS:-}
-      WHISK_FRAME_ORIGINS: ${WHISK_FRAME_ORIGINS:-}
+      SAFFRON_ADDR: 127.0.0.1:8905
+      SAFFRON_ALLOWED_HOSTS: ${SAFFRON_ALLOWED_HOSTS:-}
+      SAFFRON_FRAME_ORIGINS: ${SAFFRON_FRAME_ORIGINS:-}
     volumes:
       - ./data:/data
       - ./update-signal:/update-signal

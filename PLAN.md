@@ -1,9 +1,9 @@
 # Plan
 
 ## Intake
-- Name: Whisk
+- Name: Saffron
 - One sentence: Your recipes, shopping list and meal plan in one place.
-- Homelab doc: homelab/docs/whisk.md
+- Homelab doc: homelab/docs/saffron.md
 - Port: 8905 (reserved 2026-12-28)
 - Backend: Go
 - Frontend: SvelteKit
@@ -36,11 +36,11 @@ You can also write a recipe in the app. Every ingredient has a small picture, an
 pictures as you type. Recipes and ingredients can take your own photos. The picture set is drawn for
 this app, in batches, starting with what gets cooked most.
 
-Its own code, look and art. "Whisk" is a working name: it belongs to Samsung, so it wants replacing
-if this is ever more than a home app. Extra features wait until Autumn has used it.
+Its own code, look and art. Named Saffron on 2026-12-28; its working name, Whisk, belongs to
+Samsung. Extra features wait until Autumn has used it.
 
 ## Reading a recipe from a link
-1. Whisk fetches the page and reads its schema.org `Recipe` data. Plain Go, no model.
+1. Saffron fetches the page and reads its schema.org `Recipe` data. Plain Go, no model.
 2. If there is none, it asks Polaris (`POST /api/ask`, as a ghost thread) for the recipe as JSON.
 3. If both fail, you write it yourself, and the link is kept.
 
@@ -50,7 +50,7 @@ Rules for step 2, from reading Polaris's code on 2026-12-28 (not tried against t
 - The answer is ordinary text. Validate the JSON and treat anything else as a failure.
 - It is a search agent and may find another page. Reject an answer that does not cite the pasted
   link. A citation still does not prove every line came from that page.
-- Its page reader removes `script` tags, so it never sees the schema.org data. Step 1 stays in Whisk.
+- Its page reader removes `script` tags, so it never sees the schema.org data. Step 1 stays in Saffron.
 
 A small recipe endpoint in Polaris with a fixed reply would be cleaner. Not until step 1 is seen to
 fail often.

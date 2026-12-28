@@ -1,5 +1,5 @@
 [Unit]
-Description=Whisk update watcher heartbeat (one-shot)
+Description=Saffron update watcher heartbeat (one-shot)
 After=network-online.target
 StartLimitIntervalSec=0
 
