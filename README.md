@@ -2,8 +2,8 @@
 
 Your recipes, shopping list and meal plan in one place.
 
-**Status:** the skeleton. It serves a page, keeps an empty database, and can update itself. The
-features are not built yet: see [PLAN.md](PLAN.md).
+**Status:** the recipe box. The server keeps recipes and collections in SQLite and answers
+`/api/recipes`; the screens come next. See [PLAN.md](PLAN.md).
 
 ## Run it
     make build

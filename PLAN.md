@@ -68,8 +68,8 @@ which picks the picture. A line the rules miss stays as written, to be fixed by 
 | 4 Meridian and homelab | snippets and doc written, not installed |
 | 5 Backups | before real data |
 | Mockups | done |
-| 6 The recipe box | next: recipes and collections in SQLite, with the API |
-| 7 Recipes on the screen | the tab bar, the recipe list, collections and the empty state |
+| 6 The recipe box | done: recipes and collections in SQLite, and `/api/recipes` |
+| 7 Recipes on the screen | next: the tab bar, the recipe list, collections and the empty state |
 | 8 Writing a recipe | the editor, ingredient lines split into amount, unit and food |
 | 9 Finding ingredients | the ingredient catalog, searching as you type and the picture set |
 | 10 A recipe | the recipe page, servings, cook mode and delete |
