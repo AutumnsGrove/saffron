@@ -16,7 +16,7 @@ Appended, never edited.
 9. 2026-12-29: a collection exists while it holds a recipe; the last recipe to leave takes it with it.
    Only collections in use are offered, and there is no separate shelf to tidy.
 10. 2026-12-29: the recipe endpoints answer errors as `{"error": "..."}` in plain words; guard
-    refusals and unknown routes stay plain text. Every `/api` answer says `no-store` from one place.
+    refusals and unknown routes stay plain text. Every `/api` answer says `no-store`, refused or not.
 11. 2026-12-29: a collection is known by a lowercased key made in Go, not SQLite's NOCASE, which only
     folds ASCII. Writes answer with the shelf names as stored, so POST, PUT and GET agree.
 12. 2026-12-29: a recipe and the list of cards are read in one transaction, so a read never mixes an

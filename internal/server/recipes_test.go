@@ -192,6 +192,17 @@ func TestRecipeBoxRefusals(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("foreign origin got %d", w.Code)
 	}
+	if got := w.Header().Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("a refused API answer says Cache-Control %q", got)
+	}
+	// A foreign Host is refused the same way, and that answer is not cacheable either.
+	r = httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/recipes", nil)
+	r.Host = "evil.example"
+	w = httptest.NewRecorder()
+	b.h.ServeHTTP(w, r)
+	if w.Code != http.StatusMisdirectedRequest || w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("foreign host got %d with Cache-Control %q", w.Code, w.Header().Get("Cache-Control"))
+	}
 	// Nothing got through.
 	if list := b.call(http.MethodGet, "/api/recipes", ""); strings.TrimSpace(list.Body.String()) != "[]" {
 		t.Fatalf("box is not empty: %s", list.Body)

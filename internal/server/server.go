@@ -91,6 +91,13 @@ func updateAsk(ask func() error) http.HandlerFunc {
 	}
 }
 
+// noStoreAPI also covers the refusals guard writes itself, which never reach the middleware.
+func noStoreAPI(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/api/") {
+		w.Header().Set("Cache-Control", "no-store")
+	}
+}
+
 func noStore(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -105,10 +112,12 @@ func guard(allowed, frames []string, next http.Handler) http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !hostAllowed(r.Host, allowed) {
+			noStoreAPI(w, r)
 			http.Error(w, "unknown host", http.StatusMisdirectedRequest)
 			return
 		}
 		if !safeMethod(r.Method) && !sameOrigin(r) {
+			noStoreAPI(w, r)
 			http.Error(w, "unknown origin", http.StatusForbidden)
 			return
 		}
