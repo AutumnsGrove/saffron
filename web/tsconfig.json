@@ -1,6 +1,6 @@
 {
   "extends": "$app/tsconfig",
-  "include": ["src", "*"],
-  "exclude": ["src/service-worker"],
+  "include": ["src", "e2e", "*"],
+  "exclude": ["src/service-worker", "e2e/serve.js"],
   "compilerOptions": { "types": ["$app/types", "node"] }
 }
