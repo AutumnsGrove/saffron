@@ -3,8 +3,8 @@
 Your recipes, shopping list and meal plan in one place.
 
 **Status:** the recipe box on screen. The server keeps recipes and collections in SQLite, and the app
-lists them, searches, filters by collection and shows a recipe. Writing a recipe comes next. See
-[PLAN.md](PLAN.md).
+lists them, searches, filters by collection, shows a recipe and takes one written by hand. Ingredient
+pictures and reading a link come next. See [PLAN.md](PLAN.md).
 
 ## Run it
     make build
