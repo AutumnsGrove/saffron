@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { resolve } from '$app/paths';
   import AppFrame from '../lib/components/AppFrame.svelte';
   import Icon from '../lib/components/Icon.svelte';
   import RecipeCard from '../lib/components/RecipeCard.svelte';
@@ -38,6 +39,7 @@
     <div class="empty">
       <h1 class="title">No recipes yet</h1>
       <p class="empty-line">Paste a link to one you like, or write your own.</p>
+      <a class="button button-accent" href={resolve('/write')}>Add a recipe</a>
     </div>
   {:else}
     <div class="head">

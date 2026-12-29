@@ -29,3 +29,7 @@ Appended, never edited.
     the two frames the mockups were drawn in: a phone 390 wide and a computer 1280 wide.
 16. 2026-12-29: the Plan and List tabs are in the tab bar from the start and say plainly that they are
     not built yet; an add button waits for slice 8 so no control is a dead end.
+17. 2026-12-29: the add button goes straight to the write screen until reading a link exists. The sheet
+    offering "Read the page" and "Write it yourself" arrives in slice 11, when both work.
+18. 2026-12-29: an empty step is not saved, and saving opens the recipe. The write screen's ingredient
+    section arrives with the picker in slice 9, so nothing on the screen is a dead end.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   askUpdate,
+  createRecipe,
   describeUpdate,
   getRecipe,
   listCollections,
@@ -67,5 +68,38 @@ describe('the recipe box', () => {
     await expect(listCollections(answer(500, 'not json at all'))).rejects.toThrow(
       'The server answered 500.',
     );
+  });
+});
+
+describe('writing a recipe', () => {
+  it('posts it as JSON and reads back what was saved', async () => {
+    const seen: { url: string; method?: string; body?: string }[] = [];
+    const spy = (async (url: string, init?: RequestInit) => {
+      seen.push({ url, method: init?.method, body: init?.body as string });
+      return new Response('{"id":7,"name":"Toast"}', { status: 201 });
+    }) as unknown as typeof fetch;
+    const saved = await createRecipe(
+      { name: 'Toast', serves: 2, minutes: 0, steps: [{ text: 'Toast it.' }] },
+      spy,
+    );
+    expect(saved).toEqual({ id: 7, name: 'Toast' });
+    expect(seen).toHaveLength(1);
+    expect(seen[0].url).toBe('/api/recipes');
+    expect(seen[0].method).toBe('POST');
+    expect(JSON.parse(seen[0].body ?? '')).toEqual({
+      name: 'Toast',
+      serves: 2,
+      minutes: 0,
+      steps: [{ text: 'Toast it.' }],
+    });
+  });
+
+  it('passes on the refusal in the server words', async () => {
+    await expect(
+      createRecipe(
+        { name: '', serves: 2, minutes: 0, steps: [] },
+        answer(400, '{"error":"name: a recipe needs a name"}'),
+      ),
+    ).rejects.toThrow('name: a recipe needs a name');
   });
 });

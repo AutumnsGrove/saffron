@@ -1,12 +1,19 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { ResolvedPathname } from '$app/types';
   import Icon from './Icon.svelte';
 
   let {
     backHref,
     backLabel,
+    footer,
     children,
-  }: { backHref: string; backLabel: string; children: Snippet } = $props();
+  }: {
+    backHref: ResolvedPathname;
+    backLabel: string;
+    footer?: Snippet;
+    children: Snippet;
+  } = $props();
 </script>
 
 <div class="screen">
@@ -21,13 +28,18 @@
   <main>
     {@render children()}
   </main>
+  {#if footer}
+    <footer>
+      {@render footer()}
+    </footer>
+  {/if}
 </div>
 
 <style>
   .screen {
     display: grid;
     height: 100dvh;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
   }
 
   header {
@@ -48,6 +60,13 @@
     scrollbar-width: none;
   }
 
+  footer {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px 18px;
+    border-top: 1px solid var(--line);
+  }
+
   @media (min-width: 720px) {
     .screen {
       max-width: 1180px;
@@ -64,6 +83,10 @@
       padding: 0;
       gap: 16px;
       scrollbar-width: auto;
+    }
+
+    footer {
+      padding: 16px 0 0;
     }
   }
 </style>

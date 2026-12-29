@@ -86,3 +86,23 @@ export function listCollections(get: typeof fetch = fetch) {
 export function getRecipe(id: number, get: typeof fetch = fetch) {
   return get(`/api/recipes/${id}`).then((res) => answer<Recipe>(res));
 }
+
+// What a new recipe carries. Only the name is needed: the server fills in the rest.
+export type NewRecipe = {
+  name: string;
+  serves: number;
+  minutes: number;
+  steps: Step[];
+  ingredients?: Ingredient[];
+  source?: Source;
+  source_url?: string;
+  collections?: string[];
+};
+
+export function createRecipe(recipe: NewRecipe, get: typeof fetch = fetch) {
+  return get('/api/recipes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(recipe),
+  }).then((res) => answer<Recipe>(res));
+}
