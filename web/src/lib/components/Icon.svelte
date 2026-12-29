@@ -1,5 +1,5 @@
 <script lang="ts">
-  type IconName = 'whisk' | 'recipes' | 'plan' | 'list' | 'gear' | 'search' | 'back';
+  type IconName = 'whisk' | 'recipes' | 'plan' | 'list' | 'gear' | 'search' | 'back' | 'plus';
 
   let {
     name,
@@ -15,6 +15,7 @@
     gear: ['M4 7h10M18 7h2M14 5v4M4 17h2M10 17h10M6 15v4'],
     search: ['M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4'],
     back: ['M19 12H5M11 6l-6 6 6 6'],
+    plus: ['M12 5v14M5 12h14'],
   };
 </script>
 

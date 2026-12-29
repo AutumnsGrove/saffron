@@ -20,9 +20,15 @@
     <span class="name">saffron</span>
   </a>
 
-  <a class="gear" href={resolve('/settings')} aria-label="Settings">
-    <Icon name="gear" size={20} />
-  </a>
+  <div class="actions">
+    <a class="add" href={resolve('/write')}>
+      <Icon name="plus" size={22} weight={2.2} />
+      <span class="sr-only">Add a recipe</span>
+    </a>
+    <a class="gear" href={resolve('/settings')} aria-label="Settings">
+      <Icon name="gear" size={20} />
+    </a>
+  </div>
 
   <nav class="tabs" aria-label="Saffron">
     {#each tabs as t (t.id)}
@@ -77,19 +83,40 @@
     letter-spacing: -0.6px;
   }
 
-  .gear {
+  .actions {
     grid-area: gear;
     align-self: start;
+    display: flex;
+    gap: 8px;
     margin: 22px 16px 10px 0;
+  }
+
+  .add,
+  .gear {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--surface);
-    color: var(--muted);
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .add {
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  .add:hover {
+    background: var(--accent-hover);
+    color: var(--ink);
+  }
+
+  .gear {
+    background: var(--surface);
+    color: var(--muted);
   }
 
   .gear:hover {
@@ -168,8 +195,30 @@
       align-self: center;
     }
 
-    .gear {
+    .actions {
       margin: 0;
+      align-self: center;
+      gap: 10px;
+    }
+
+    .add {
+      width: auto;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      gap: 8px;
+      font: 600 15px var(--body);
+      white-space: nowrap;
+    }
+
+    /* On a computer the words are on the button itself. */
+    .add .sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
     }
 
     .tabs {
