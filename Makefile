@@ -6,7 +6,7 @@ EMBED       := internal/webui/dist
 VERSION     ?= r$(shell git rev-list --count HEAD).$(shell git rev-parse --short HEAD)
 LDFLAGS     := -s -w -X github.com/AutumnsGrove/saffron/internal/version.Version=$(VERSION)
 
-.PHONY: check check-fast fmt fmt-check vet lint test vuln web web-check guard watcher-test build docker clean
+.PHONY: check check-fast fmt fmt-check vet lint test vuln web web-check e2e guard watcher-test build docker clean
 
 check: check-fast lint vuln build ## everything CI requires
 check-fast: fmt-check vet test web-check guard watcher-test
@@ -33,6 +33,9 @@ vuln:
 
 web-check:
 	cd web && pnpm install --frozen-lockfile && pnpm run check && pnpm run lint && pnpm run format:check && pnpm run test:unit
+
+e2e: web ## the screens in a browser: Playwright with axe
+	cd web && pnpm exec playwright test
 
 web:
 	cd web && pnpm install --frozen-lockfile && pnpm run build

@@ -21,3 +21,11 @@ Appended, never edited.
     folds ASCII. Writes answer with the shelf names as stored, so POST, PUT and GET agree.
 12. 2026-12-29: a recipe and the list of cards are read in one transaction, so a read never mixes an
     old row with new parts.
+13. 2026-12-29: a recipe without a photo shows a drawn stand-in cover. Its colours come from the
+    recipe's name, so it keeps the same cover on every screen until a photo takes its place.
+14. 2026-12-29: Fraunces and Figtree are self-hosted woff2 (OFL), not fetched from Google, because the
+    app talks to nobody else and the CSP allows only its own files.
+15. 2026-12-29: browser checks are Playwright with axe over a mocked API, run in their own CI job in
+    the two frames the mockups were drawn in: a phone 390 wide and a computer 1280 wide.
+16. 2026-12-29: the Plan and List tabs are in the tab bar from the start and say plainly that they are
+    not built yet; an add button waits for slice 8 so no control is a dead end.

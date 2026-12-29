@@ -13,6 +13,8 @@
 node_modules/
 .svelte-kit/
 /web/build/
+/web/test-results/
+/web/playwright-report/
 
 # The embedded frontend. Only the placeholder is committed.
 /internal/webui/dist/*

@@ -69,10 +69,10 @@ which picks the picture. A line the rules miss stays as written, to be fixed by 
 | 5 Backups | before real data |
 | Mockups | done |
 | 6 The recipe box | done: recipes and collections in SQLite, and `/api/recipes` |
-| 7 Recipes on the screen | next: the tab bar, the recipe list, collections and the empty state |
-| 8 Writing a recipe | the editor, ingredient lines split into amount, unit and food |
+| 7 Recipes on the screen | done: the tab bar, the recipe list, collections, the empty state and a recipe's page |
+| 8 Writing a recipe | next: the add sheet, the editor and ingredient lines split into amount, unit and food |
 | 9 Finding ingredients | the ingredient catalog, searching as you type and the picture set |
-| 10 A recipe | the recipe page, servings, cook mode and delete |
+| 10 Serves and cook mode | the stepper that scales amounts, step by step, and delete |
 | 11 Reading a link | schema.org first, Polaris second, then check it over |
 | 12 Your pictures | recipe and ingredient photos, framed and saved on disk |
 | 13 Shopping list | the list, ticking off, amounts from a recipe |

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { askUpdate, describeUpdate, updateState } from './api';
+import {
+  askUpdate,
+  describeUpdate,
+  getRecipe,
+  listCollections,
+  listRecipes,
+  updateState,
+} from './api';
 
 const answer = (status: number, body = '{}') =>
   (async () => new Response(body, { status })) as typeof fetch;
@@ -27,5 +34,38 @@ describe('updates', () => {
     await expect(updateState(answer(500))).rejects.toThrow('500');
     await expect(askUpdate('check', answer(202, ''))).resolves.toBeUndefined();
     await expect(askUpdate('apply', answer(403))).rejects.toThrow('403');
+  });
+});
+
+describe('the recipe box', () => {
+  it('asks for what it needs', async () => {
+    const asked: string[] = [];
+    const spy = (async (url: string) => {
+      asked.push(url);
+      return new Response('[]', { status: 200 });
+    }) as unknown as typeof fetch;
+    await listRecipes(null, spy);
+    await listRecipes('Week nights', spy);
+    await listCollections(spy);
+    await expect(getRecipe(7, answer(200, '{"id":7,"name":"Toast"}'))).resolves.toMatchObject({
+      id: 7,
+    });
+    expect(asked).toEqual([
+      '/api/recipes',
+      '/api/recipes?collection=Week%20nights',
+      '/api/collections',
+    ]);
+  });
+
+  it('shows the words the server refused with, and the status when there are none', async () => {
+    await expect(
+      listRecipes(null, answer(400, '{"error":"name: a recipe needs a name"}')),
+    ).rejects.toThrow('name: a recipe needs a name');
+    await expect(getRecipe(9, answer(404, '{"error":"no such recipe"}'))).rejects.toThrow(
+      'no such recipe',
+    );
+    await expect(listCollections(answer(500, 'not json at all'))).rejects.toThrow(
+      'The server answered 500.',
+    );
   });
 });
