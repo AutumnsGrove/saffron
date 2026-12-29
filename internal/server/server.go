@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/AutumnsGrove/saffron/internal/store"
 	"github.com/AutumnsGrove/saffron/internal/update"
 )
 
@@ -31,18 +32,28 @@ type Config struct {
 	Version      string
 	Web          fs.FS
 	Update       update.Dir
+	// Store is the SQLite recipe box. Without it the recipe routes are not served.
+	Store *store.Store
 }
 
 var loopbackHosts = []string{"localhost", "127.0.0.1", "::1"}
 
 // New builds the handler.
 func New(cfg Config) http.Handler {
+	api := http.NewServeMux()
+	api.HandleFunc("GET /api/update", updateState(cfg.Update))
+	api.HandleFunc("POST /api/update/check", updateAsk(cfg.Update.Check))
+	api.HandleFunc("POST /api/update/apply", updateAsk(cfg.Update.Apply))
+	if cfg.Store != nil {
+		addRecipeRoutes(api, cfg.Store)
+	}
+
+	// "/" takes every method because "/api/" is registered without one: a "GET /" pattern
+	// would conflict with it. static answers 405 for the rest.
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", static(cfg.Web))
-	mux.HandleFunc("GET /api/", http.NotFound)
-	mux.HandleFunc("GET /api/update", updateState(cfg.Update))
-	mux.HandleFunc("POST /api/update/check", updateAsk(cfg.Update.Check))
-	mux.HandleFunc("POST /api/update/apply", updateAsk(cfg.Update.Apply))
+	// Never cache the API (house rule): one place sets it for every endpoint.
+	mux.Handle("/api/", noStore(api))
+	mux.Handle("/", static(cfg.Web))
 
 	root := http.NewServeMux()
 	// Outside the guards so that Meridian and the post-boot check can always reach it.
@@ -80,6 +91,20 @@ func updateAsk(ask func() error) http.HandlerFunc {
 	}
 }
 
+// noStoreAPI also covers the refusals guard writes itself, which never reach the middleware.
+func noStoreAPI(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/api/") {
+		w.Header().Set("Cache-Control", "no-store")
+	}
+}
+
+func noStore(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		next.ServeHTTP(w, r)
+	})
+}
+
 func guard(allowed, frames []string, next http.Handler) http.Handler {
 	ancestors := "'none'"
 	if len(frames) > 0 {
@@ -87,10 +112,12 @@ func guard(allowed, frames []string, next http.Handler) http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !hostAllowed(r.Host, allowed) {
+			noStoreAPI(w, r)
 			http.Error(w, "unknown host", http.StatusMisdirectedRequest)
 			return
 		}
 		if !safeMethod(r.Method) && !sameOrigin(r) {
+			noStoreAPI(w, r)
 			http.Error(w, "unknown origin", http.StatusForbidden)
 			return
 		}
@@ -123,6 +150,11 @@ func sameOrigin(r *http.Request) bool {
 
 func static(web fs.FS) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
 		immutable := strings.HasPrefix(name, "_app/immutable/")
 		body, err := fs.ReadFile(web, name)

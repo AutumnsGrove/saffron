@@ -17,8 +17,47 @@ import (
 type Store struct{ db *sql.DB }
 
 // migrations are positional and append only. Never edit one that has shipped.
-var migrations = []string{
-	`CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT`,
+// Each migration is the statements that make one schema version, applied in a single transaction.
+var migrations = [][]string{
+	{`CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT`},
+	{
+		`CREATE TABLE recipes (
+		id INTEGER PRIMARY KEY,
+		name TEXT NOT NULL,
+		serves INTEGER NOT NULL,
+		minutes INTEGER NOT NULL DEFAULT 0,
+		source TEXT NOT NULL DEFAULT 'written',
+		source_url TEXT NOT NULL DEFAULT '',
+		photo TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	) STRICT`,
+		`CREATE TABLE recipe_ingredients (
+		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+		position INTEGER NOT NULL,
+		amount REAL,
+		unit TEXT NOT NULL DEFAULT '',
+		food TEXT NOT NULL DEFAULT '',
+		text TEXT NOT NULL DEFAULT '',
+		PRIMARY KEY (recipe_id, position)
+	) STRICT`,
+		`CREATE TABLE recipe_steps (
+		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+		position INTEGER NOT NULL,
+		text TEXT NOT NULL,
+		PRIMARY KEY (recipe_id, position)
+	) STRICT`,
+		`CREATE TABLE collections (
+		id INTEGER PRIMARY KEY,
+		name TEXT NOT NULL,
+		name_key TEXT NOT NULL UNIQUE
+	) STRICT`,
+		`CREATE TABLE collection_recipes (
+		collection_id INTEGER NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+		PRIMARY KEY (collection_id, recipe_id)
+	) STRICT`,
+	},
 }
 
 // Open creates the file private to its owner and brings it up to date.
@@ -73,7 +112,11 @@ func (s *Store) migrate(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("begin migration %d: %w", i+1, err)
 		}
-		_, err = tx.ExecContext(ctx, migrations[i])
+		for _, stmt := range migrations[i] {
+			if _, err = tx.ExecContext(ctx, stmt); err != nil {
+				break
+			}
+		}
 		if err == nil {
 			// PRAGMA takes no placeholder; the value is a loop counter.
 			_, err = tx.ExecContext(ctx, fmt.Sprintf("PRAGMA user_version = %d", i+1))

@@ -76,6 +76,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 			Version:      version.Version,
 			Web:          web,
 			Update:       update.Dir(cfg.UpdateDir),
+			Store:        db,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
