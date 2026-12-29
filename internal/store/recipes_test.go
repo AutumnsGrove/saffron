@@ -117,8 +117,8 @@ func TestRecipeDefaultsAndCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(again.Collections, []string{"breakfast"}) {
-		t.Fatalf("stored name %v", again.Collections)
+	if !slices.Equal(again.Collections, []string{"Breakfast"}) {
+		t.Fatalf("the write answered with the shelf as stored, got %v", again.Collections)
 	}
 	cols, err := s.Collections(t.Context())
 	if err != nil {
@@ -126,6 +126,34 @@ func TestRecipeDefaultsAndCleanup(t *testing.T) {
 	}
 	if len(cols) != 2 || cols[0].Name != "Breakfast" || cols[0].Count != 2 {
 		t.Fatalf("collections %+v", cols)
+	}
+}
+
+func TestRecipeCollectionFoldsBeyondASCII(t *testing.T) {
+	s := openStore(t)
+	first, err := s.CreateRecipe(t.Context(), store.Recipe{Name: "Crème brûlée", Serves: 4, Collections: []string{"CAFÉ"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := s.CreateRecipe(t.Context(), store.Recipe{Name: "Café noir", Serves: 2, Collections: []string{"café"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(first.Collections, []string{"CAFÉ"}) || !slices.Equal(second.Collections, []string{"CAFÉ"}) {
+		t.Fatalf("shelves %v and %v", first.Collections, second.Collections)
+	}
+	cols, err := s.Collections(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cols) != 1 || cols[0].Name != "CAFÉ" || cols[0].Count != 2 {
+		t.Fatalf("collections %+v", cols)
+	}
+	for _, name := range []string{"café", "CAFÉ", "Café"} {
+		found, err := s.Recipes(t.Context(), name)
+		if err != nil || len(found) != 2 {
+			t.Fatalf("filter %q got %+v %v", name, found, err)
+		}
 	}
 }
 

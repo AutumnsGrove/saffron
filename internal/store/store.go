@@ -49,7 +49,8 @@ var migrations = [][]string{
 	) STRICT`,
 		`CREATE TABLE collections (
 		id INTEGER PRIMARY KEY,
-		name TEXT NOT NULL COLLATE NOCASE UNIQUE
+		name TEXT NOT NULL,
+		name_key TEXT NOT NULL UNIQUE
 	) STRICT`,
 		`CREATE TABLE collection_recipes (
 		collection_id INTEGER NOT NULL REFERENCES collections(id) ON DELETE CASCADE,

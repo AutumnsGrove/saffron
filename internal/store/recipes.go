@@ -106,7 +106,7 @@ func (r Recipe) clean() Recipe {
 	seen := map[string]bool{}
 	for _, name := range r.Collections {
 		name = strings.TrimSpace(name)
-		key := strings.ToLower(name)
+		key := nameKey(name)
 		if name == "" || seen[key] {
 			continue
 		}
@@ -204,6 +204,16 @@ func webURL(raw string) bool {
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" && u.User == nil
 }
 
+// querier is what a read needs, so the same helpers work on the pool or inside a transaction.
+type querier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+// nameKey is how two spellings of one collection are known to be the same shelf. It is Go's
+// lowercasing, not SQLite's NOCASE, which only folds ASCII.
+func nameKey(name string) string { return strings.ToLower(strings.TrimSpace(name)) }
+
 func stamp(t time.Time) string { return t.Format(time.RFC3339) }
 
 func parseStamp(s string) (time.Time, error) {
@@ -236,7 +246,7 @@ func (s *Store) CreateRecipe(ctx context.Context, r Recipe) (Recipe, error) {
 			return fmt.Errorf("read new recipe id: %w", err)
 		}
 		r.ID = id
-		return s.saveParts(ctx, tx, r)
+		return s.saveParts(ctx, tx, &r)
 	})
 	if err != nil {
 		return Recipe{}, err
@@ -271,7 +281,7 @@ func (s *Store) UpdateRecipe(ctx context.Context, r Recipe) (Recipe, error) {
 			r.Name, r.Serves, r.Minutes, r.Source, r.SourceURL, stamp(now), r.ID); err != nil {
 			return fmt.Errorf("update recipe: %w", err)
 		}
-		return s.saveParts(ctx, tx, r)
+		return s.saveParts(ctx, tx, &r)
 	})
 	if err != nil {
 		return Recipe{}, err
@@ -297,40 +307,47 @@ func (s *Store) DeleteRecipe(ctx context.Context, id int64) error {
 	})
 }
 
-// Recipe reads one recipe with its ingredients, steps and collections.
+// Recipe reads one recipe with its ingredients, steps and collections, all from one snapshot.
 func (s *Store) Recipe(ctx context.Context, id int64) (Recipe, error) {
-	r := Recipe{ID: id, Collections: []string{}, Ingredients: []Ingredient{}, Steps: []Step{}}
-	var created, updated string
-	err := s.db.QueryRowContext(ctx,
-		`SELECT name, serves, minutes, source, source_url, photo, created_at, updated_at
-		 FROM recipes WHERE id = ?`, id).
-		Scan(&r.Name, &r.Serves, &r.Minutes, &r.Source, &r.SourceURL, &r.Photo, &created, &updated)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Recipe{}, ErrRecipeNotFound
-	}
+	var r Recipe
+	err := s.withReadTx(ctx, func(tx *sql.Tx) error {
+		r = Recipe{ID: id, Collections: []string{}, Ingredients: []Ingredient{}, Steps: []Step{}}
+		var created, updated string
+		err := tx.QueryRowContext(ctx,
+			`SELECT name, serves, minutes, source, source_url, photo, created_at, updated_at
+			 FROM recipes WHERE id = ?`, id).
+			Scan(&r.Name, &r.Serves, &r.Minutes, &r.Source, &r.SourceURL, &r.Photo, &created, &updated)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrRecipeNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("read recipe: %w", err)
+		}
+		if r.CreatedAt, err = parseStamp(created); err != nil {
+			return err
+		}
+		if r.UpdatedAt, err = parseStamp(updated); err != nil {
+			return err
+		}
+		if r.Ingredients, err = ingredients(ctx, tx, id); err != nil {
+			return err
+		}
+		if r.Steps, err = steps(ctx, tx, id); err != nil {
+			return err
+		}
+		if r.Collections, err = collectionsOf(ctx, tx, id); err != nil {
+			return err
+		}
+		return nil
+	})
 	if err != nil {
-		return Recipe{}, fmt.Errorf("read recipe: %w", err)
-	}
-	if r.CreatedAt, err = parseStamp(created); err != nil {
-		return Recipe{}, err
-	}
-	if r.UpdatedAt, err = parseStamp(updated); err != nil {
-		return Recipe{}, err
-	}
-	if r.Ingredients, err = s.ingredients(ctx, id); err != nil {
-		return Recipe{}, err
-	}
-	if r.Steps, err = s.steps(ctx, id); err != nil {
-		return Recipe{}, err
-	}
-	if r.Collections, err = s.collectionsOf(ctx, id); err != nil {
 		return Recipe{}, err
 	}
 	return r, nil
 }
 
-func (s *Store) ingredients(ctx context.Context, id int64) ([]Ingredient, error) {
-	rows, err := s.db.QueryContext(ctx,
+func ingredients(ctx context.Context, q querier, id int64) ([]Ingredient, error) {
+	rows, err := q.QueryContext(ctx,
 		`SELECT amount, unit, food, text FROM recipe_ingredients WHERE recipe_id = ? ORDER BY position`, id)
 	if err != nil {
 		return nil, fmt.Errorf("read ingredients: %w", err)
@@ -355,8 +372,8 @@ func (s *Store) ingredients(ctx context.Context, id int64) ([]Ingredient, error)
 	return out, nil
 }
 
-func (s *Store) steps(ctx context.Context, id int64) ([]Step, error) {
-	rows, err := s.db.QueryContext(ctx,
+func steps(ctx context.Context, q querier, id int64) ([]Step, error) {
+	rows, err := q.QueryContext(ctx,
 		`SELECT text FROM recipe_steps WHERE recipe_id = ? ORDER BY position`, id)
 	if err != nil {
 		return nil, fmt.Errorf("read steps: %w", err)
@@ -376,8 +393,8 @@ func (s *Store) steps(ctx context.Context, id int64) ([]Step, error) {
 	return out, nil
 }
 
-func (s *Store) collectionsOf(ctx context.Context, id int64) ([]string, error) {
-	rows, err := s.db.QueryContext(ctx,
+func collectionsOf(ctx context.Context, q querier, id int64) ([]string, error) {
+	rows, err := q.QueryContext(ctx,
 		`SELECT c.name FROM collection_recipes cr JOIN collections c ON c.id = cr.collection_id
 		 WHERE cr.recipe_id = ? ORDER BY c.id`, id)
 	if err != nil {
@@ -400,49 +417,60 @@ func (s *Store) collectionsOf(ctx context.Context, id int64) ([]string, error) {
 
 // Recipes lists the box newest first, or one collection's recipes.
 func (s *Store) Recipes(ctx context.Context, collection string) ([]RecipeSummary, error) {
-	collection = strings.TrimSpace(collection)
-	rows, err := s.db.QueryContext(ctx,
-		`SELECT r.id, r.name, r.serves, r.minutes, r.source, r.photo, r.created_at, r.updated_at
-		 FROM recipes r
-		 WHERE ? = '' OR EXISTS (
-		   SELECT 1 FROM collection_recipes cr JOIN collections c ON c.id = cr.collection_id
-		   WHERE cr.recipe_id = r.id AND c.name = ?
-		 )
-		 ORDER BY r.created_at DESC, r.id DESC`, collection, collection)
+	key := nameKey(collection)
+	var out []RecipeSummary
+	err := s.withReadTx(ctx, func(tx *sql.Tx) error {
+		rows, err := tx.QueryContext(ctx,
+			`SELECT r.id, r.name, r.serves, r.minutes, r.source, r.photo, r.created_at, r.updated_at
+			 FROM recipes r
+			 WHERE ? = '' OR EXISTS (
+			   SELECT 1 FROM collection_recipes cr JOIN collections c ON c.id = cr.collection_id
+			   WHERE cr.recipe_id = r.id AND c.name_key = ?
+			 )
+			 ORDER BY r.created_at DESC, r.id DESC`, key, key)
+		if err != nil {
+			return fmt.Errorf("list recipes: %w", err)
+		}
+		cards := []RecipeSummary{}
+		for rows.Next() {
+			var r RecipeSummary
+			var created, updated string
+			if scanErr := rows.Scan(&r.ID, &r.Name, &r.Serves, &r.Minutes, &r.Source, &r.Photo, &created, &updated); scanErr != nil {
+				_ = rows.Close()
+				return fmt.Errorf("read recipe card: %w", scanErr)
+			}
+			if r.CreatedAt, err = parseStamp(created); err != nil {
+				_ = rows.Close()
+				return err
+			}
+			if r.UpdatedAt, err = parseStamp(updated); err != nil {
+				_ = rows.Close()
+				return err
+			}
+			r.Collections = []string{}
+			cards = append(cards, r)
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("list recipes: %w", err)
+		}
+		// One connection: the cards' collections need the rows closed first.
+		_ = rows.Close()
+		if err := attachCollections(ctx, tx, cards); err != nil {
+			return err
+		}
+		out = cards
+		return nil
+	})
 	if err != nil {
-		return nil, fmt.Errorf("list recipes: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-	out := []RecipeSummary{}
-	for rows.Next() {
-		var r RecipeSummary
-		var created, updated string
-		if scanErr := rows.Scan(&r.ID, &r.Name, &r.Serves, &r.Minutes, &r.Source, &r.Photo, &created, &updated); scanErr != nil {
-			return nil, fmt.Errorf("read recipe card: %w", scanErr)
-		}
-		if r.CreatedAt, err = parseStamp(created); err != nil {
-			return nil, err
-		}
-		if r.UpdatedAt, err = parseStamp(updated); err != nil {
-			return nil, err
-		}
-		r.Collections = []string{}
-		out = append(out, r)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list recipes: %w", err)
-	}
-	// One connection: the cards' collections need the rows closed first.
-	_ = rows.Close()
-	if err := s.attachCollections(ctx, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
 // attachCollections fills in each card's collections with one query for the whole list.
-func (s *Store) attachCollections(ctx context.Context, list []RecipeSummary) error {
-	rows, err := s.db.QueryContext(ctx,
+func attachCollections(ctx context.Context, q querier, list []RecipeSummary) error {
+	rows, err := q.QueryContext(ctx,
 		`SELECT cr.recipe_id, c.name FROM collection_recipes cr JOIN collections c ON c.id = cr.collection_id
 		 ORDER BY c.id`)
 	if err != nil {
@@ -493,6 +521,17 @@ func (s *Store) Collections(ctx context.Context) ([]Collection, error) {
 	return out, nil
 }
 
+// withReadTx runs a read in one transaction, so every part of the answer comes from the same
+// snapshot even when a write lands halfway through.
+func (s *Store) withReadTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return fmt.Errorf("begin read: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	return fn(tx)
+}
+
 func (s *Store) withTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -509,8 +548,9 @@ func (s *Store) withTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 }
 
 // saveParts writes a recipe's ingredients, steps and collections, replacing what was there, and
-// drops any collection the recipe just left empty.
-func (s *Store) saveParts(ctx context.Context, tx *sql.Tx, r Recipe) error {
+// drops any collection the recipe just left empty. It rewrites r.Collections with the shelf names
+// as they are stored, so the answer to a write matches what a read will say.
+func (s *Store) saveParts(ctx context.Context, tx *sql.Tx, r *Recipe) error {
 	for _, clear := range []string{
 		`DELETE FROM recipe_ingredients WHERE recipe_id = ?`,
 		`DELETE FROM recipe_steps WHERE recipe_id = ?`,
@@ -539,17 +579,27 @@ func (s *Store) saveParts(ctx context.Context, tx *sql.Tx, r Recipe) error {
 		}
 	}
 	for _, name := range r.Collections {
+		key := nameKey(name)
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO collections (name) VALUES (?) ON CONFLICT(name) DO NOTHING`, name); err != nil {
+			`INSERT INTO collections (name, name_key) VALUES (?, ?) ON CONFLICT(name_key) DO NOTHING`,
+			name, key); err != nil {
 			return fmt.Errorf("remember collection: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO collection_recipes (collection_id, recipe_id)
-			 SELECT id, ? FROM collections WHERE name = ?`, r.ID, name); err != nil {
+			`INSERT OR IGNORE INTO collection_recipes (collection_id, recipe_id)
+			 SELECT id, ? FROM collections WHERE name_key = ?`, r.ID, key); err != nil {
 			return fmt.Errorf("file recipe in collection: %w", err)
 		}
 	}
-	return pruneCollections(ctx, tx)
+	if err := pruneCollections(ctx, tx); err != nil {
+		return err
+	}
+	stored, err := collectionsOf(ctx, tx, r.ID)
+	if err != nil {
+		return err
+	}
+	r.Collections = stored
+	return nil
 }
 
 // pruneCollections removes shelves that hold no recipe.
